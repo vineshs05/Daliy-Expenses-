@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "SmartSpend · Daily expenses",
+  "short_name": "SmartSpend",
+  "description": "Track expenses, plan budgets, and make every rupee count.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f6f4",
+  "theme_color": "#123e32",
+  "lang": "en",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [{ "name": "Add expense", "short_name": "Add expense", "description": "Record a new expense", "url": "/?action=add-expense", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }]
+}

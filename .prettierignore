@@ -1,0 +1,6 @@
+node_modules
+dist
+backend
+supabase
+.openai
+package-lock.json
