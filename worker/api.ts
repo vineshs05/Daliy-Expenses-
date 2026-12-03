@@ -12,8 +12,8 @@ import {
   schemas,
   settings,
   type Row,
-} from './domain';
-import { report } from './reports';
+} from './domain.js';
+import { report } from './reports.js';
 export const PROJECT_URL = 'https://ufoyokwbjiscetyjuozn.supabase.co';
 export type Env = { SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string };
 class Failure extends Error {
@@ -382,4 +382,4 @@ export async function handleApi(
     return json({ detail: 'Unable to complete this request. Please retry.' }, 500);
   }
 }
-import { categories as categoriesForReport } from './domain';
+import { categories as categoriesForReport } from './domain.js';

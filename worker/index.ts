@@ -1,5 +1,5 @@
 import assets from 'smartspend:assets';
-import { handleApi, type Env } from './api';
+import { handleApi, type Env } from './api.js';
 export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);

@@ -1,4 +1,4 @@
-import { handleApi } from '../worker/api';
+import { handleApi } from '../worker/api.js';
 
 export default {
   async fetch(request: Request) {

@@ -1,6 +1,6 @@
 import { zipSync, strToU8 } from 'fflate';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { decimal, total, type Row } from './domain';
+import { decimal, total, type Row } from './domain.js';
 const headers = ['Date', 'Title', 'Category', 'Payment method', 'Amount (INR)', 'Notes'];
 const safe = (s: unknown) => {
   const t = String(s ?? '');
