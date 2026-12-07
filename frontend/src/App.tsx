@@ -1786,6 +1786,17 @@ export default function App() {
         <AuthModal
           recovery={recovery}
           close={() => setLogin(false)}
+          signInWithGoogle={async () => {
+            const response = await fetch(`${config.url.replace(/\/$/, '')}/auth/v1/settings`, { headers: { apikey: config.key } });
+            if (!response.ok) throw new Error('Unable to connect to sign-in. Please try again.');
+            const settings = await response.json();
+            if (!settings.external?.google) throw new Error('Google sign-in is not available yet. Please use email to sign in.');
+            const { error } = await supabase.auth.signInWithOAuth({
+              provider: 'google',
+              options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } },
+            });
+            if (error) throw error;
+          }}
           authenticate={async (email, password, mode) => {
             if (mode === 'reset') {
               const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
