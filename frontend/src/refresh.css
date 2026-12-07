@@ -147,8 +147,10 @@ input:focus,select:focus,textarea:focus { border-color:#61a68b; box-shadow:0 0 0
 .account-signout { min-height: 44px; font-size: 14px; }
 
 .google-auth p { margin: 0 0 20px; color: var(--muted); line-height: 1.6; }
-.google-signin { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; border: 1px solid #747775; border-radius: 8px; background: #fff; color: #1f1f1f; font-size: 16px; font-weight: 500; cursor: pointer; }
-.google-signin:hover { background: #f5f7f6; }
+.google-signin { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 52px; padding: 12px 20px; border: 1px solid #20363b; border-radius: 18px; background: #0b1d22; color: #e4edef; font-family: inherit; font-size: 18px; line-height: 1.4; font-weight: 600; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
+.google-signin svg { flex-shrink: 0; }
+.google-signin:focus-visible { outline: 3px solid #5bc6ab; outline-offset: 3px; }
+.google-signin:hover { background: #132b31; border-color: #42616a; }
 .google-signin:disabled { opacity: .65; cursor: wait; }
 .auth-divider { display: flex; align-items: center; gap: 16px; margin: 24px 0; color: var(--muted); font-size: 14px; }
 .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border, #dce5e0); }
