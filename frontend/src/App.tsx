@@ -1,3 +1,4 @@
+import { EverydayHelp, SpendingDetails, pageNames } from './Everyday';
 import { ExpenseEditor } from './ExpenseEditor';
 import { InstallApp } from './InstallApp';
 import { useEffect, useMemo, useState, useCallback, useRef, type FormEvent } from 'react';
@@ -98,15 +99,15 @@ const navigation = [
   ['Settings', Settings],
 ] as const;
 const pageSub: Record<string, string> = {
-  Dashboard: 'Small steps today. More freedom tomorrow.',
-  Transactions: 'Every rupee, all in one place.',
-  'Monthly Overview': 'Step back and see the bigger picture.',
-  Analytics: 'Understand the habits behind your spending.',
-  Budgets: 'Give every rupee a purpose.',
-  'Income & Savings': 'Build a little breathing room.',
-  Calendar: 'Your spending, day by day.',
-  Reports: 'Turn your records into a clearer picture.',
-  Settings: 'Make SmartSpend feel like yours.',
+  Dashboard: 'See what you spent, received and have left.',
+  Transactions: 'Find, check and correct your saved expenses.',
+  'Monthly Overview': 'Your spending and money received for the selected month.',
+  Analytics: 'See where you spend the most money.',
+  Budgets: 'Set a spending limit and keep track of regular bills.',
+  'Income & Savings': 'Record wages, salary, farming, shop or other income.',
+  Calendar: 'Choose a day to see what you spent.',
+  Reports: 'Download your expenses to read, print or keep.',
+  Settings: 'Manage your name, account and saved records.',
 };
 const categoryIcon = (c?: string) =>
   c === 'Food & Dining'
@@ -428,34 +429,34 @@ export default function App() {
           label="Spent this month"
           value={money(s?.month)}
           icon={Wallet}
-          note={s?.count ? `${s.count} transactions recorded` : 'Your monthly spending'}
+          note={s?.count ? `${s.count} expenses recorded` : 'Your monthly spending'}
           primary
         />
         <Metric
-          label="Monthly budget left"
+          label="Left to spend within your limit"
           value={monthlyBudget ? money(limit - spent) : 'Not set'}
           icon={ShieldCheck}
           note={
-            monthlyBudget ? `${usage.toFixed(1)}% of budget used` : 'Set a limit, stay in control'
+            monthlyBudget ? `${usage.toFixed(1)}% of budget used` : 'Tap to choose your spending limit'
           }
           onClick={() => navigate('Budgets')}
         />
         <Metric
-          label="Monthly savings"
+          label="Money left this month"
           value={money(s?.savings)}
           icon={TrendingUp}
           note={
             s?.income && paise(s.income) > 0n
-              ? 'Income minus expenses'
-              : 'Record income to track your balance'
+              ? 'Money received minus money spent'
+              : 'Add money received to track your balance'
           }
           onClick={() => navigate('Income & Savings')}
         />
         <Metric
-          label="Daily average"
+          label="Average spent per day"
           value={money(s?.daily_average)}
           icon={CalendarDays}
-          note="Across elapsed calendar days"
+          note="This month’s spending divided by days so far"
         />
       </div>
     );
@@ -509,7 +510,7 @@ export default function App() {
             </ResponsiveContainer>
           ) : (
             <Empty
-              title="Your spending story starts here"
+              title="No expenses for this month yet"
               text="Your daily totals will appear as you record expenses."
             />
           )}
@@ -568,7 +569,7 @@ export default function App() {
           </>
         ) : (
           <Empty
-            title="Find your spending patterns"
+            title="See what you spend on"
             text="Add an expense to see your category breakdown."
           />
         )}
@@ -679,7 +680,7 @@ export default function App() {
       </div>
     ) : (
       <Empty
-        title="No transactions here yet"
+        title="No expenses found"
         text="Add an expense, or adjust your filters to find a record."
         action="Add expense"
         onAction={() => openEditor({ table: 'expenses' })}
@@ -697,7 +698,7 @@ export default function App() {
             onClick={() => openEditor({ table: 'recurring_transactions' })}
           >
             <Plus size={15} />
-            Add recurring
+            Add bill reminder
           </button>
         }
       >
@@ -741,7 +742,7 @@ export default function App() {
             <CheckCircle2 size={21} />
             <div>
               <strong>Nothing coming due</strong>
-              <p>Add recurring payments to keep bills in sight.</p>
+              <p>Add reminders for bills you pay regularly.</p>
             </div>
           </div>
         )}
@@ -753,6 +754,7 @@ export default function App() {
   }
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className={'sidebar ' + (mobile ? 'open' : '')}>
         <a
           className="brand"
@@ -773,19 +775,20 @@ export default function App() {
         <div className="workspace-chip">
           <span>₹</span>
           <div>
-            Personal workspace<small>Your money, understood</small>
+            My money book<small>For daily and household spending</small>
           </div>
         </div>
-        <p className="nav-label">WORKSPACE</p>
+        <p className="nav-label">MY MONEY</p>
         <nav>
           {navigation.map(([label, Icon]) => (
             <button
               key={label}
               className={page === label ? 'active' : ''}
+              aria-current={page === label ? 'page' : undefined}
               onClick={() => navigate(label)}
             >
               <Icon size={19} />
-              <span>{label}</span>
+              <span>{pageNames[label] || label}</span>
               {label === 'Add Expense' && <span className="nav-plus">+</span>}
             </button>
           ))}
@@ -831,9 +834,9 @@ export default function App() {
             >
               <Menu />
             </button>
-            <span>My workspace</span>
+            <span>My money</span>
             <ChevronRight size={14} />
-            <strong>{page}</strong>
+            <strong>{pageNames[page] || page}</strong>
           </div>
           <div className="top-actions">
             <button
@@ -844,7 +847,7 @@ export default function App() {
               }}
             >
               <Search size={17} />
-              <span>Find a transaction</span>
+              <span>Find an expense</span>
             </button>
             <button
               className="icon-button"
@@ -866,7 +869,7 @@ export default function App() {
             </span>
           </div>
         </header>
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <div className="install-row account-actions">
             <InstallApp />
             {session ? (
@@ -879,15 +882,16 @@ export default function App() {
               </button>
             )}
           </div>
+          <EverydayHelp page={page} />
           <div className={`page-heading ${page === 'Dashboard' ? 'dashboard-heading' : ''}`}>
             <div>
-              <div className="eyebrow">{page === 'Dashboard' ? 'A LITTLE CLARITY, EVERY DAY' : 'YOUR PERSONAL MONEY SPACE'}</div>
+              <div className="eyebrow">{page === 'Dashboard' ? 'YOUR DAILY MONEY BOOK' : 'YOUR SAVED RECORDS'}</div>
               <h1>
                 {page === 'Dashboard'
                   ? data?.profile.display_name
                     ? `Welcome back, ${data.profile.display_name.split(' ')[0]}`
-                    : 'Your money. In focus.'
-                  : page}
+                    : 'Your money, made simple'
+                  : pageNames[page] || page}
               </h1>
               <p>{pageSub[page]}</p>
             </div>
@@ -924,12 +928,12 @@ export default function App() {
               <div>
                 <strong>
                   {supabase
-                    ? 'Your private workspace is ready to connect'
+                    ? 'Sign in to see your money records'
                     : 'Your next chapter starts with a clear picture'}
                 </strong>
                 <p>
                   {supabase
-                    ? 'Sign in to securely load your expenses and budgets.'
+                    ? 'Your saved expenses and spending limits will appear here.'
                     : 'Connect Supabase and your API to start tracking. No sample transactions are shown.'}
                 </p>
               </div>
@@ -971,10 +975,10 @@ export default function App() {
             <>
               {metrics()}
               <div className="dashboard-shortcuts" aria-label="Quick actions">
-                <span className="shortcut-label">Make your next move</span>
-                <button onClick={() => navigate('Budgets')}><Wallet size={18} /> Plan a budget</button>
-                <button onClick={() => openEditor({ table: 'income' })}><TrendingUp size={18} /> Record income</button>
-                <button onClick={() => navigate('Reports')}><FileText size={18} /> Get a report</button>
+                <span className="shortcut-label">Useful actions</span>
+                <button onClick={() => navigate('Budgets')}><Wallet size={18} /> Set a spending limit</button>
+                <button onClick={() => openEditor({ table: 'income' })}><TrendingUp size={18} /> Add money received</button>
+                <button onClick={() => navigate('Reports')}><FileText size={18} /> Download records</button>
               </div>
               <div className="mini-stats">
                 {[
@@ -995,11 +999,11 @@ export default function App() {
               </div>
               <div className="grid-main">
                 <Panel
-                  title="Recent transactions"
-                  subtitle="The little things add up"
+                  title="Recent expenses"
+                  subtitle="Your latest saved expenses"
                   action={
                     <button className="text-button" onClick={() => navigate('Transactions')}>
-                      View all transactions
+                      See all expenses
                     </button>
                   }
                 >
@@ -1016,18 +1020,18 @@ export default function App() {
                   <div className="insight-icon">
                     <Lightbulb size={24} />
                   </div>
-                  <span className="eyebrow">A LITTLE PERSPECTIVE</span>
+                  <span className="eyebrow">ABOUT YOUR SPENDING</span>
                   <h2>
                     {s?.insights.length
-                      ? 'Your money has a story.'
-                      : 'Good habits start with awareness.'}
+                      ? 'Your largest expense category'
+                      : 'Start with your first expense'}
                   </h2>
                   <p>
                     {s?.insights[0] ||
-                      'Track the small purchases as well as the big ones. A complete picture makes your next decision easier.'}
+                      'Record daily purchases such as food, transport and household bills to see where your money goes.'}
                   </p>
                   <button className="button" onClick={() => navigate('Analytics')}>
-                    Explore insights
+                    See spending details
                   </button>
                   <div className="insight-decoration">
                     <span />
@@ -1040,7 +1044,7 @@ export default function App() {
               </div>
               <div className="grid-main">
                 {reminders()}
-                <Panel title="Quick entry" subtitle="A thought to a transaction">
+                <Panel title="Write an expense in one line" subtitle="Example: Spent 150 on lunch using cash today">
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -1183,10 +1187,10 @@ export default function App() {
             <>
               {metrics()}
               <div className="dashboard-shortcuts" aria-label="Quick actions">
-                <span className="shortcut-label">Make your next move</span>
-                <button onClick={() => navigate('Budgets')}><Wallet size={18} /> Plan a budget</button>
-                <button onClick={() => openEditor({ table: 'income' })}><TrendingUp size={18} /> Record income</button>
-                <button onClick={() => navigate('Reports')}><FileText size={18} /> Get a report</button>
+                <span className="shortcut-label">Useful actions</span>
+                <button onClick={() => navigate('Budgets')}><Wallet size={18} /> Set a spending limit</button>
+                <button onClick={() => openEditor({ table: 'income' })}><TrendingUp size={18} /> Add money received</button>
+                <button onClick={() => navigate('Reports')}><FileText size={18} /> Download records</button>
               </div>
               <div className="mini-stats">
                 <div>
@@ -1255,10 +1259,11 @@ export default function App() {
           )}
           {page === 'Analytics' && (
             <>
+              <SpendingDetails summary={s} choose={drill} />
               <div className="grid-main">
                 <Panel
-                  title="Category breakdown"
-                  subtitle="Select a bar to explore its transactions"
+                  title="Spending chart"
+                  subtitle="Tap a bar to see those expenses. The same amounts are listed above."
                 >
                   <div className="chart tall-chart">
                     {chartCategories.length ? (
@@ -1287,15 +1292,15 @@ export default function App() {
                       </ResponsiveContainer>
                     ) : (
                       <Empty
-                        title="Insights need a little history"
-                        text="Your real transactions will power these charts."
+                        title="No spending to show yet"
+                        text="Add an expense or select a month with saved records."
                       />
                     )}
                   </div>
                 </Panel>
                 {categoryChart()}
               </div>
-              <Panel title="Smart insights" subtitle="Based only on your recorded transactions">
+              <Panel title="What your records show" subtitle="Based on the expenses you entered">
                 {s?.insights.length ? (
                   <div className="insights-grid">
                     {s.insights.map((text, i) => (
@@ -1307,14 +1312,14 @@ export default function App() {
                   </div>
                 ) : (
                   <Empty
-                    title="A clearer picture is on its way"
+                    title="No details to show yet"
                     text="Record expenses and income to discover patterns in your own data."
                   />
                 )}
               </Panel>
               <Panel
-                title="Frequently used categories"
-                subtitle="Ranked by transaction count this month"
+                title="What you buy most often"
+                subtitle="Number of expenses in each category this month"
               >
                 <div className="category-buttons">
                   {categories
@@ -1341,7 +1346,7 @@ export default function App() {
             <>
               <Panel
                 title="Your spending limits"
-                subtitle="Daily, Monday–Sunday weekly, and calendar-month budgets"
+                subtitle="Choose a daily, weekly or monthly limit. Weeks run Monday to Sunday."
                 action={
                   <button
                     className="button primary"
@@ -1426,17 +1431,17 @@ export default function App() {
                   </div>
                 ) : (
                   <Empty
-                    title="A plan for every rupee"
+                    title="Choose a spending limit"
                     text="Set your first budget and track your progress as you spend."
-                    action="Set a budget"
+                    action="Set a spending limit"
                     onAction={() => openEditor({ table: 'budgets' })}
                   />
                 )}
               </Panel>
               {reminders()}
               <Panel
-                title="Recurring payments"
-                subtitle="Record bills once they are paid. Paused rules do not create reminders."
+                title="Regular bill reminders"
+                subtitle="Record a bill after you pay it. Pause a reminder when you no longer need it."
               >
                 {data?.recurring_transactions.length ? (
                   <div className="reminder-list">
@@ -1487,7 +1492,7 @@ export default function App() {
                   <Empty
                     title="Keep regular bills in sight"
                     text="Create reminders for rent, subscriptions and other recurring expenses."
-                    action="Add recurring payment"
+                    action="Add bill reminder"
                     onAction={() => openEditor({ table: 'recurring_transactions' })}
                   />
                 )}
@@ -1508,27 +1513,27 @@ export default function App() {
                 </label>
                 <button className="button primary" onClick={() => openEditor({ table: 'income' })}>
                   <Plus size={17} />
-                  Record income
+                  Add money received
                 </button>
               </div>
               <div className="metrics three">
                 <Metric
-                  label="Monthly income"
+                  label="Money received this month"
                   value={money(s?.income)}
                   icon={ArrowDownLeft}
                   note={dayjs(month + '-01').format('MMMM YYYY')}
                 />
                 <Metric
-                  label="Monthly expenses"
+                  label="Spent this month"
                   value={money(s?.month)}
                   icon={ArrowUpRight}
                   note="All expense categories"
                 />
                 <Metric
-                  label="Monthly balance"
+                  label="Money left this month"
                   value={money(s?.savings)}
                   icon={Wallet}
-                  note="Income minus expenses"
+                  note="Money received minus money spent"
                   primary
                 />
               </div>
@@ -1540,8 +1545,8 @@ export default function App() {
                 </span>
               </div>
               <Panel
-                title="Income history"
-                subtitle={'All-time net savings: ' + money(s?.total_savings)}
+                title="Money received records"
+                subtitle={'Total received minus total spent: ' + money(s?.total_savings)}
               >
                 {(data?.income || []).filter((r) => r.date.startsWith(month)).length ? (
                   <div className="table-scroll">
@@ -1597,8 +1602,8 @@ export default function App() {
                 ) : (
                   <Empty
                     title="Make room for your goals"
-                    text="Record salary, freelance work or other income to calculate your balance."
-                    action="Record income"
+                    text="Add wages, salary, shop sales, farming income or other money received."
+                    action="Add money received"
                     onAction={() => openEditor({ table: 'income' })}
                   />
                 )}
@@ -1735,12 +1740,18 @@ export default function App() {
           <footer>
             <span>
               <ShieldCheck size={14} />
-              Your workspace. Your financial story.
+              Your records are private to your account.
             </span>
-            <span>SmartSpend · Made for everyday clarity</span>
+            <span>SmartSpend · Simple daily money records</span>
           </footer>
         </main>
       </div>
+      <nav className="phone-nav" aria-label="Quick navigation">
+        <button aria-current={page==='Dashboard'?'page':undefined} onClick={()=>navigate('Dashboard')}><House size={21}/>Home</button>
+        <button className="phone-add" onClick={()=>openEditor({table:'expenses'})}><Plus size={23}/>Add expense</button>
+        <button aria-current={page==='Transactions'?'page':undefined} onClick={()=>navigate('Transactions')}><ReceiptText size={21}/>My expenses</button>
+        <button aria-expanded={mobile} onClick={()=>setMobile(v=>!v)}><Menu size={21}/>More</button>
+      </nav>
       {editor?.table === 'expenses' && (
         <ExpenseEditor
           editor={editor}

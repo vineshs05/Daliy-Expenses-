@@ -219,9 +219,9 @@ export function ExpenseEditor({
             <Wallet size={25} />
           </div>
           <div>
-            <span className="expense-eyebrow">YOUR EVERYDAY, ACCOUNTED FOR</span>
+            <span className="expense-eyebrow">RECORD MONEY YOU SPENT</span>
             <h2 id="expense-heading">{editor.editing ? 'Edit Expense' : 'Add Expense'}</h2>
-            <p>Capture the details. Keep the bigger picture clear.</p>
+            <p>Enter the amount and what you paid for.</p>
           </div>
           <button
             type="button"
@@ -257,13 +257,13 @@ export function ExpenseEditor({
             </label>
             <label className="expense-field">
               <span>
-                Title <em>*</em>
+                What did you spend on? <em>*</em>
               </span>
               <input
                 autoFocus
                 required
                 maxLength={150}
-                placeholder="e.g. Lunch with friends"
+                placeholder="e.g. Vegetables, bus fare or school fees"
                 value={values.title}
                 onChange={(e) => change('title', e.target.value)}
               />

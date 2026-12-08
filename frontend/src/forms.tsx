@@ -542,9 +542,9 @@ export function Reports({
         </div>
         <div className="export-cards">
           {[
-            ['csv', 'CSV', 'A lightweight file for your own analysis.'],
-            ['xlsx', 'Excel', 'A formatted workbook with filterable columns.'],
-            ['pdf', 'PDF', 'A paginated report, ready to save or share.'],
+            ['csv', 'CSV', 'A simple table for spreadsheet apps.'],
+            ['xlsx', 'Excel', 'Open and organise your records in Excel.'],
+            ['pdf', 'PDF', 'Easy to read, print or keep on your phone.'],
           ].map(([format, name, text]) => (
             <div key={format}>
               <span className="export-icon">
@@ -614,7 +614,7 @@ export function SettingsPage({
   }, [name, timezone]);
   return (
     <div className="settings-grid">
-      <Panel title="Your profile" subtitle="A workspace that feels like you">
+      <Panel title="Your profile" subtitle="Your name and local time">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -636,7 +636,7 @@ export function SettingsPage({
                 placeholder="Asia/Kolkata"
               />
               <small>
-                Use an IANA timezone. This controls today, weekly boundaries and reminders.
+                For India, keep Asia/Kolkata. This setting controls dates and bill reminders.
               </small>
             </Field>
           </div>
@@ -660,7 +660,7 @@ export function SettingsPage({
           </div>
           <p className="footnote">Save preferences to sync your current theme to your account.</p>
         </Panel>
-        <Panel title="Connection">
+        <details className="advanced-settings"><summary>Advanced connection settings</summary><Panel title="Connection">
           <dl className="details-grid">
             <div>
               <dt>Supabase</dt>
@@ -680,7 +680,7 @@ export function SettingsPage({
               {connected ? 'Sign out' : 'Sign in'}
             </button>
           </div>
-        </Panel>
+        </Panel></details>
       </div>
       <Panel
         title="Backup & restore"
@@ -688,9 +688,7 @@ export function SettingsPage({
         className="wide"
       >
         <p className="muted">
-          Download a JSON backup of expenses, income, budgets, recurring payments and preferences.
-          Restore merges matching records atomically into the same account. Receipt references are
-          included; receipt image files remain in your Supabase storage.
+          Save a backup file containing your expenses, money received, limits and reminders. Keep it in a safe place. You can restore it to this same account. Receipt photos stay in your online storage and are not inside the backup file.
         </p>
         <div className="button-row">
           <button className="button" disabled={busy} onClick={onBackup}>
