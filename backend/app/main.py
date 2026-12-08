@@ -1,3 +1,4 @@
+from .models import SaveExpense
 import asyncio
 import json
 from datetime import date, datetime
@@ -155,3 +156,8 @@ async def restore(payload: Backup,d: Database=Depends(db)):
     for record in payload.expenses: owned_receipt(record.model_dump(),d.user_id)
     await d.request('POST','rpc/restore_backup',body={'payload':payload.model_dump(mode='json')})
     return {'restored':True}
+
+@app.post('/expenses/save')
+async def save_expense(payload: SaveExpense, d: Database=Depends(db)):
+    owned_receipt(payload.expense.model_dump(), d.user_id)
+    return await d.request('POST', 'rpc/save_expense', body={'payload': payload.model_dump(mode='json')})

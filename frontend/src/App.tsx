@@ -1,3 +1,4 @@
+import { ExpenseEditor } from './ExpenseEditor';
 import { InstallApp } from './InstallApp';
 import { useEffect, useMemo, useState, useCallback, useRef, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -131,6 +132,7 @@ export default function App() {
   );
   const [config, setConfig] = useState<Config>(getConfig);
   const generation = useRef(0);
+  const receiptUploads = useRef(new WeakMap<File, string>());
   const supabase = useMemo(() => {
     try {
       return authClient(config);
@@ -1739,7 +1741,53 @@ export default function App() {
           </footer>
         </main>
       </div>
-      {editor && (
+      {editor?.table === 'expenses' && (
+        <ExpenseEditor
+          editor={editor}
+          busy={busy}
+          close={() => setEditor(null)}
+          receiptPreview={async (path) => {
+            if (!supabase) throw new Error('Sign in to view receipts.');
+            const { data, error } = await supabase.storage
+              .from('receipts')
+              .createSignedUrl(path, 300);
+            if (error) throw error;
+            return data.signedUrl;
+          }}
+          save={async (payload, file) => {
+            await act(
+              async () => {
+                if (!supabase || !session) throw new Error('Sign in to save expenses.');
+                let receipt = payload.expense.receipt_path;
+                if (file) {
+                  const extension =
+                    file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
+                  let path = receiptUploads.current.get(file);
+                  if (!path) {
+                    path = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
+                    receiptUploads.current.set(file, path);
+                  }
+                  const { error } = await supabase.storage
+                    .from('receipts')
+                    .upload(path, file, { upsert: true, contentType: file.type });
+                  if (error) throw error;
+                  receipt = path;
+                }
+                await request('/expenses/save', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    ...payload,
+                    expense: { ...payload.expense, receipt_path: receipt || null },
+                  }),
+                });
+                setEditor(null);
+              },
+              editor.editing ? 'Changes saved' : 'Expense added',
+            );
+          }}
+        />
+      )}
+      {editor && editor.table !== 'expenses' && (
         <RecordEditor
           editor={editor}
           today={today}
@@ -1754,10 +1802,7 @@ export default function App() {
                   form.append('file', file);
                   receipt = (await request('/receipts', { method: 'POST', body: form })).path;
                 }
-                const payload =
-                  editor.table === 'expenses'
-                    ? { ...fields, receipt_path: receipt || null }
-                    : fields;
+                const payload = fields;
                 await request(
                   '/records/' + editor.table + (editor.editing ? '/' + editor.row!.id : ''),
                   { method: editor.editing ? 'PUT' : 'POST', body: JSON.stringify(payload) },

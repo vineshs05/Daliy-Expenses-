@@ -159,7 +159,7 @@ export function RecordEditor({
             <Field label="Budget period">{select('period', ['daily', 'weekly', 'monthly'])}</Field>
           ) : table === 'recurring_transactions' ? (
             <>
-              <Field label="Frequency">{select('frequency', ['daily', 'weekly', 'monthly'])}</Field>
+              <Field label="Frequency">{select('frequency', ['daily', 'weekly', 'monthly', 'yearly'])}</Field>
               <Field label="Next due date">{input('next_date', 'date')}</Field>
               <Field label="Payment method">{select('payment_method', payments)}</Field>
             </>

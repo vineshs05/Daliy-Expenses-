@@ -48,6 +48,7 @@ export type RecordRow = {
   payment_method?: string;
   notes?: string;
   receipt_path?: string | null;
+  split?: import('./expense-utils').Split | null;
   source?: string;
   period?: string;
   frequency?: string;

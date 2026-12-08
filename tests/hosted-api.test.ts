@@ -67,15 +67,55 @@ function upstream() {
   return { net, rows, requests };
 }
 describe('Hosted API', () => {
+  it('authenticates and forwards the atomic expense payload, rejecting foreign receipts', async () => {
+    const u = upstream();
+    const payload = {
+      id,
+      editing: false,
+      expense: { ...example, split: null },
+      frequency: 'yearly',
+    };
+    const response = await handleApi(req('/expenses/save', 'POST', payload), {}, u.net);
+    expect(response.status).toBe(200);
+    expect(
+      u.requests.find((r) => r.path.startsWith('/rest/v1/rpc/save_expense'))?.body.payload
+        .frequency,
+    ).toBe('yearly');
+    expect((await handleApi(req('/expenses/save', 'POST', payload, false), {}, u.net)).status).toBe(
+      401,
+    );
+    expect(
+      (
+        await handleApi(
+          req('/expenses/save', 'POST', {
+            ...payload,
+            expense: { ...example, receipt_path: other + '/x.png' },
+          }),
+          {},
+          u.net,
+        )
+      ).status,
+    ).toBe(422);
+  });
   it('preserves the Worker fetch receiver for outbound Supabase calls', async () => {
-    const workerFetch = async function(this: unknown, input: RequestInfo | URL, init?: RequestInit) {
+    const workerFetch = async function (
+      this: unknown,
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) {
       if (this !== globalThis) throw new TypeError('Illegal invocation');
       expect(String(input)).toBe(PROJECT_URL + '/auth/v1/user');
       expect(init?.redirect).toBe('manual');
       expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer test-session');
       return Response.json({ id: uid });
     };
-    const db = new Database(PROJECT_URL, key, 'Bearer test-session', uid, workerFetch as typeof fetch);
+    const db = new Database(
+      PROJECT_URL,
+      key,
+      'Bearer test-session',
+      uid,
+      workerFetch as typeof fetch,
+    );
     const response = await db.raw('/auth/v1/user');
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ id: uid });

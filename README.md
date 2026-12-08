@@ -26,6 +26,7 @@ Open `http://127.0.0.1:8787`, configure the Supabase URL and publishable key, an
 
 1. Create a project at [Supabase](https://supabase.com/dashboard).
 2. In **SQL Editor**, run `supabase/migrations/001_initial.sql` once in a new project. It creates the eight requested tables, indexes, policies, auth signup trigger, private `receipts` bucket and atomic recurring-payment/restore functions. Alternatively use Supabase CLI migrations with `supabase db push`.
+   Then run `supabase/migrations/002_expense_details.sql`. For an existing installation, run **only 002** before deploying the updated application. This adds private split metadata, yearly reminders, and the atomic retry-safe expense save function; it does not create duplicate tables or change ownership policies.
 3. In **Project Settings → API**, copy your project URL and **publishable key** (or legacy `anon` key). Do not use a `service_role` or `sb_secret_` key.
 4. In **Authentication → URL Configuration**, set your Site URL and add the exact frontend origins to the redirect allowlist. For local development use `http://127.0.0.1:5173` and/or `http://localhost:5173`. For the hosted frontend use `https://smartspend-daily-finance.crispcardinal16.chatgpt.site`.
 5. Enable email/password auth. Keep email confirmation enabled for production, and configure your SMTP provider for reliable confirmation/reset emails.
@@ -155,3 +156,11 @@ backend/tests/             API, finance and export tests
 ```
 
 Security references: [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [private storage policies](https://supabase.com/docs/guides/storage/security/access-control), and [FastAPI CORS](https://fastapi.tiangolo.com/tutorial/cors/).
+
+## Expense modal upgrade
+
+The expense form uses the existing authenticated API and private `receipts` bucket. Uploads go directly to Supabase Storage under the signed-in user's UUID, avoiding Vercel's request-body limit. JPEG, PNG and WebP receipts are limited to 5 MB and checked for file signatures.
+
+Split shares are private metadata on the original expense; the full bill counts toward spending. Equal shares distribute remaining paise from the first person onward. Recurrence saves today's entry and creates the next reminder. Future entries are recorded through the existing confirmation flow, not automatically charged. Editing a past occurrence does not alter its recurring schedule. Backups include split metadata.
+
+Validation: `npm test` covers exact split math, invalid receipts, the authenticated save endpoint, SQL rollback/retries, yearly dates, editing/deletion and cross-account RLS. `npm run build` checks types and production bundles.

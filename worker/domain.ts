@@ -86,6 +86,24 @@ export const expense = z
     time,
     notes,
     receipt_path: z.string().max(300).nullable().default(null),
+    split: z
+      .object({
+        mode: z.enum(['equal', 'custom']),
+        people: z
+          .array(
+            z
+              .object({
+                name: z.string().trim().min(1).max(80),
+                amount: z.string().regex(/^\d{1,12}(\.\d{1,2})?$/),
+              })
+              .strict(),
+          )
+          .min(2)
+          .max(20),
+      })
+      .strict()
+      .nullable()
+      .default(null),
   })
   .strict();
 export const income = z
@@ -104,7 +122,7 @@ export const recurring = z
     amount: moneySchema,
     category: z.enum(categories),
     payment_method: z.enum(payments),
-    frequency: z.enum(['daily', 'weekly', 'monthly']),
+    frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']),
     next_date: dateSchema,
     anchor_day: z.number().int().min(1).max(31),
     active: z.boolean().default(true),

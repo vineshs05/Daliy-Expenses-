@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { readdir, readFile, mkdir, copyFile } from 'node:fs/promises';
+import { readdir, readFile, mkdir, copyFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 const assets = {};
 async function visit(dir) {
@@ -24,7 +24,13 @@ async function visit(dir) {
     }
   }
 }
-await copyFile('supabase/migrations/001_initial.sql', 'dist/client/smartspend-setup.sql');
+await writeFile(
+  'dist/client/smartspend-setup.sql',
+  (await readFile('supabase/migrations/001_initial.sql', 'utf8')) +
+    '\n' +
+    (await readFile('supabase/migrations/002_expense_details.sql', 'utf8')),
+);
+await copyFile('supabase/migrations/002_expense_details.sql', 'dist/client/smartspend-upgrade.sql');
 await visit('dist/client');
 await mkdir('dist/server', { recursive: true });
 await mkdir('dist/.openai', { recursive: true });

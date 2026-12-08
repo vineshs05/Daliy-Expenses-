@@ -14,6 +14,13 @@ class MoneyRecord(StrictModel):
     title: str = Field(min_length=1, max_length=150)
     amount: Decimal = Field(gt=0, le=Decimal('999999999999.99'), max_digits=14, decimal_places=2)
 
+class SplitPerson(StrictModel):
+    name: str = Field(min_length=1, max_length=80)
+    amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
+class Split(StrictModel):
+    mode: Literal['equal','custom']
+    people: list[SplitPerson] = Field(min_length=2, max_length=20)
+
 class Expense(MoneyRecord):
     category: str
     payment_method: str
@@ -21,6 +28,7 @@ class Expense(MoneyRecord):
     time: Time = Time(12, 0)
     notes: str = Field(default='', max_length=2000)
     receipt_path: str | None = Field(default=None, max_length=300)
+    split: Split | None = None
     @field_validator('category')
     @classmethod
     def category_valid(cls, v):
@@ -50,7 +58,7 @@ class Budget(StrictModel):
 class Recurring(MoneyRecord):
     category: str
     payment_method: str
-    frequency: Literal['daily','weekly','monthly']
+    frequency: Literal['daily','weekly','monthly','yearly']
     next_date: Date
     anchor_day: int = Field(ge=1, le=31)
     active: bool = True
@@ -88,3 +96,9 @@ class Backup(StrictModel):
     recurring_transactions: list[SavedRecurring] = Field(max_length=10000)
     budgets: list[Budget] = Field(max_length=1000)
     settings: Settings
+
+class SaveExpense(StrictModel):
+    id: UUID
+    editing: bool
+    expense: Expense
+    frequency: Literal['daily','weekly','monthly','yearly'] | None = None

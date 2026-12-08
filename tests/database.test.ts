@@ -23,6 +23,7 @@ beforeAll(async () => {
  grant usage on schema public,auth,storage to anon,authenticated;
  grant all on storage.objects to authenticated;`);
   await pg.exec(readFileSync('supabase/migrations/001_initial.sql', 'utf8'));
+  await pg.exec(readFileSync('supabase/migrations/002_expense_details.sql', 'utf8'));
   await pg.query('insert into auth.users(id) values($1),($2)', [a, b]);
 }, 60000);
 afterAll(async () => {
@@ -129,6 +130,101 @@ describe('PostgreSQL migration, RLS and atomic operations', () => {
       pg.query('select public.restore_backup($1::jsonb)', [JSON.stringify(payload)]),
     ).rejects.toThrow();
     expect((await pg.query('select * from income')).rows).toHaveLength(before);
+  });
+  it('atomically saves a split and yearly reminder, safely retries, edits and deletes', async () => {
+    await user(a);
+    const id = '55555555-5555-4555-8555-555555555555';
+    const payload = {
+      id,
+      editing: false,
+      frequency: 'yearly',
+      expense: {
+        title: 'Disposable workflow test',
+        amount: '100.00',
+        category: 'Others',
+        payment_method: 'Cash',
+        date: '2024-02-29',
+        time: '16:30',
+        notes: '',
+        receipt_path: null,
+        split: {
+          mode: 'equal',
+          people: [
+            { name: 'A', amount: '50.00' },
+            { name: 'B', amount: '50.00' },
+          ],
+        },
+      },
+    };
+    const save = () => pg.query('select public.save_expense($1::jsonb)', [JSON.stringify(payload)]);
+    await save();
+    await save();
+    const rows = await pg.query<any>('select * from expenses where id=$1', [id]);
+    expect(rows.rows).toHaveLength(1);
+    expect(rows.rows[0].split.people[1].amount).toBe('50.00');
+    const rid = rows.rows[0].recurring_id;
+    expect(
+      (await pg.query<any>('select next_date::text from recurring_transactions where id=$1', [rid]))
+        .rows[0].next_date,
+    ).toBe('2025-02-28');
+    await pg.query('select public.pay_recurring($1,$2)', [rid, '2025-02-28']);
+    expect(
+      (await pg.query<any>('select next_date::text from recurring_transactions where id=$1', [rid]))
+        .rows[0].next_date,
+    ).toBe('2026-02-28');
+    await user(b);
+    payload.editing = true;
+    await expect(save()).rejects.toThrow('not found');
+    payload.editing = false;
+    await expect(save()).rejects.toThrow();
+    await user(a);
+    payload.editing = true;
+    payload.expense.title = 'Updated test';
+    await save();
+    expect(
+      (await pg.query<any>('select title from expenses where id=$1', [id])).rows[0].title,
+    ).toBe('Updated test');
+    const stored = (await pg.query<any>('select * from expenses where id=$1', [id])).rows[0];
+    await pg.query('select public.restore_backup($1::jsonb)', [
+      JSON.stringify({ expenses: [stored], recurring_transactions: [], income: [], budgets: [] }),
+    ]);
+    expect(
+      (await pg.query<any>('select split from expenses where id=$1', [id])).rows[0].split,
+    ).toEqual(stored.split);
+    await pg.query('delete from expenses where recurring_id=$1', [rid]);
+    await pg.query('delete from recurring_transactions where id=$1', [rid]);
+    expect((await pg.query('select * from expenses where id=$1', [id])).rows).toHaveLength(0);
+  });
+  it('rolls back the reminder when split validation fails', async () => {
+    await user(a);
+    const before = (await pg.query('select * from recurring_transactions')).rows.length;
+    const payload = {
+      id: '66666666-6666-4666-8666-666666666666',
+      editing: false,
+      frequency: 'monthly',
+      expense: {
+        title: 'Invalid split',
+        amount: '100',
+        category: 'Others',
+        payment_method: 'Cash',
+        date: '2026-01-31',
+        time: '12:00',
+        split: {
+          mode: 'custom',
+          people: [
+            { name: 'A', amount: '20' },
+            { name: 'B', amount: '20' },
+          ],
+        },
+      },
+    };
+    await expect(
+      pg.query('select public.save_expense($1::jsonb)', [JSON.stringify(payload)]),
+    ).rejects.toThrow('Shares must equal');
+    expect((await pg.query('select * from recurring_transactions')).rows).toHaveLength(before);
+    expect((await pg.query('select * from expenses where id=$1', [payload.id])).rows).toHaveLength(
+      0,
+    );
   });
   it('denies unauthenticated financial access', async () => {
     await pg.exec('reset role; set role anon');

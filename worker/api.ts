@@ -221,6 +221,19 @@ export async function handleApi(
         summary: analyze(expenses, income, today, month),
       });
     }
+    if (path === '/expenses/save' && request.method === 'POST') {
+      const payload = z
+        .object({
+          id: z.uuid(),
+          editing: z.boolean(),
+          expense: schemas.expenses,
+          frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']).nullable(),
+        })
+        .strict()
+        .parse(await readJSON(request));
+      ownReceipt(payload.expense.receipt_path, d.user);
+      return json(await d.rest('rpc/save_expense', 'POST', { payload }));
+    }
     const record = path.match(
       /^\/records\/(expenses|income|budgets|recurring_transactions)(?:\/([^/]+))?$/,
     );
