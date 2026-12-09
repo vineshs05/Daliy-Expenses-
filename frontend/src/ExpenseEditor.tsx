@@ -123,11 +123,33 @@ export function ExpenseEditor({
     picker = useRef<HTMLInputElement>(null),
     pending = useRef(false),
     fileVersion = useRef(0);
+  const [online, setOnline] = useState(navigator.onLine);
+  const errorBox = useRef<HTMLDivElement>(null);
   const disabled = busy || saving || checkingFile;
   useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  useEffect(() => {
+    if (error) {
+      errorBox.current?.scrollIntoView({ block: 'nearest' });
+      errorBox.current?.focus({ preventScroll: true });
+    }
+  }, [error]);
+  useEffect(() => {
     const el = dialog.current;
+    const previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     el?.showModal();
-    return () => el?.close();
+    return () => {
+      el?.close();
+      document.documentElement.style.overflow = previousOverflow;
+    };
   }, []);
   useEffect(() => {
     let active = true;
@@ -174,8 +196,12 @@ export function ExpenseEditor({
     if (pending.current || disabled) return;
     setError('');
     try {
+      if (!navigator.onLine)
+        throw new Error(
+          'You are offline. Your details are still here. Reconnect, then tap Save expense.',
+        );
       if (moneyUnits(values.amount) <= 0n) throw new Error('Amount must be greater than zero.');
-      if (!values.title.trim()) throw new Error('Please enter a title.');
+      if (!values.title.trim()) throw new Error('Please describe what you spent on.');
       const split = splitting ? buildSplit(values.amount, mode, people) : null;
       pending.current = true;
       setSaving(true);
@@ -234,6 +260,11 @@ export function ExpenseEditor({
           </button>
         </header>
         <fieldset className="expense-body" disabled={disabled}>
+          {!online && (
+            <p className="expense-error expense-offline" role="status">
+              You are offline. Keep this form open. Connect to the internet before saving.
+            </p>
+          )}
           <div className="expense-top-grid">
             <label className="expense-field expense-amount">
               <span>
@@ -260,7 +291,6 @@ export function ExpenseEditor({
                 What did you spend on? <em>*</em>
               </span>
               <input
-                autoFocus
                 required
                 maxLength={150}
                 placeholder="e.g. Vegetables, bus fare or school fees"
@@ -436,10 +466,8 @@ export function ExpenseEditor({
                   onClick={() => picker.current?.click()}
                 >
                   <UploadCloud size={28} />
-                  <strong>
-                    Drop your receipt here, or <u>browse files</u>
-                  </strong>
-                  <span>JPEG, PNG or WebP · Up to 5 MB</span>
+                  <strong>Tap to add a receipt photo</strong>
+                  <span>Choose a photo (JPG, PNG or WebP) · Up to 5 MB</span>
                 </button>
               )}
             </div>
@@ -556,7 +584,7 @@ export function ExpenseEditor({
           )}
         </fieldset>
         {error && (
-          <div className="expense-error" role="alert">
+          <div ref={errorBox} tabIndex={-1} className="expense-error" role="alert">
             {error}
           </div>
         )}
@@ -574,7 +602,7 @@ export function ExpenseEditor({
                 onClick={() => setRecurring((v) => !v)}
               >
                 <Repeat size={16} />
-                Recurring Expense
+                Repeat reminder
               </button>
             )}
             <button
@@ -595,8 +623,8 @@ export function ExpenseEditor({
               : checkingFile
                 ? 'Checking receipt…'
                 : editor.editing
-                  ? 'Save Changes'
-                  : 'Confirm Expense'}
+                  ? 'Save changes'
+                  : 'Save expense'}
           </button>
         </footer>
       </form>
