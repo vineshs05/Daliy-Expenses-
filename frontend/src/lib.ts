@@ -29,10 +29,10 @@ export const payments = [
 ];
 export const sources = ['Salary', 'Internship', 'Freelancing', 'Business', 'Other income'];
 export const colors = [
-  '#5965db',
-  '#21a38d',
+  '#8b4dff',
+  '#a5d98b',
   '#f2ad55',
-  '#8b70d3',
+  '#b998ed',
   '#4a9ac6',
   '#e78196',
   '#89a857',

@@ -479,8 +479,8 @@ export default function App() {
               <AreaChart data={chartData} margin={{ top: 16, right: 15, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="spendFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#239879" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#239879" stopOpacity={0.01} />
+                    <stop offset="0%" stopColor="#8b4dff" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="#8b4dff" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="4 5" vertical={false} stroke="var(--line)" />
@@ -502,7 +502,7 @@ export default function App() {
                 <Area
                   type="monotone"
                   dataKey="amount"
-                  stroke="#19866c"
+                  stroke="#8b4dff"
                   strokeWidth={3}
                   fill="url(#spendFill)"
                 />
@@ -1258,8 +1258,8 @@ export default function App() {
                       <YAxis width={65} />
                       <Tooltip formatter={(v) => '₹' + Number(v).toLocaleString('en-IN')} />
                       <Legend />
-                      <Bar dataKey="Expenses" fill="#19866c" radius={[5, 5, 0, 0]} />
-                      <Bar dataKey="Income" fill="#31ad92" radius={[5, 5, 0, 0]} />
+                      <Bar dataKey="Expenses" fill="#8b4dff" radius={[5, 5, 0, 0]} />
+                      <Bar dataKey="Income" fill="#a5d98b" radius={[5, 5, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -1293,7 +1293,7 @@ export default function App() {
                           <Tooltip formatter={(v) => '₹' + Number(v).toLocaleString('en-IN')} />
                           <Bar
                             dataKey="value"
-                            fill="#19866c"
+                            fill="#8b4dff"
                             radius={[0, 5, 5, 0]}
                             onClick={(r) => drill(String(r.name))}
                           />
