@@ -972,14 +972,29 @@ export default function App() {
             </div>
           )}
           {page === 'Dashboard' && (
-            <>
-              {metrics()}
-              <div className="dashboard-shortcuts" aria-label="Quick actions">
-                <span className="shortcut-label">Useful actions</span>
-                <button onClick={() => navigate('Budgets')}><Wallet size={18} /> Set a spending limit</button>
-                <button onClick={() => openEditor({ table: 'income' })}><TrendingUp size={18} /> Add money received</button>
-                <button onClick={() => navigate('Reports')}><FileText size={18} /> Download records</button>
+            <div className="home-dashboard">
+              <section className="home-overview" aria-label="Monthly money overview">
+                <div className="home-spent">
+                  <span className="home-kicker"><Wallet size={19} /> {dayjs(month + '-01').format('MMMM YYYY')}</span>
+                  <h2>Money spent</h2>
+                  <strong>{money(s?.month)}</strong>
+                  <p>{s?.count || 0} expenses recorded this month</p>
+                  <button className="button" onClick={() => openEditor({ table: 'expenses' })}><Plus size={20} /> Add expense</button>
+                </div>
+                <div className="home-balance">
+                  <div><span>Money received</span><strong>{money(s?.income)}</strong><button className="text-button" onClick={() => openEditor({ table: 'income' })}>Add money received <Plus size={16} /></button></div>
+                  <div><span>Money left</span><strong>{money(s?.savings)}</strong><p>Money received minus expenses. This is not your bank balance.</p></div>
+                </div>
+              </section>
+              <div className="home-limit">
+                <div><ShieldCheck size={23}/><span><strong>{monthlyBudget ? (limit < spent ? 'Above your spending limit' : 'Left within your spending limit') : 'Plan your monthly spending'}</strong><small>{monthlyBudget ? `${money(limit)} limit · ${money(spent)} spent` : 'Choose a limit to help keep your spending on track.'}</small></span></div>
+                <div>{monthlyBudget && <strong>{money(limit < spent ? spent - limit : limit - spent)}</strong>}<button className="button secondary" onClick={() => navigate('Budgets')}>{monthlyBudget ? 'Manage limit' : 'Set a limit'}</button></div>
               </div>
+              <nav className="home-actions" aria-label="Everyday actions">
+                <button onClick={() => navigate('Transactions')}><ReceiptText size={22}/><span>My expenses<small>Find or edit a record</small></span><ChevronRight size={18}/></button>
+                <button onClick={() => navigate('Analytics')}><ChartNoAxesCombined size={22}/><span>Spending details<small>See where money goes</small></span><ChevronRight size={18}/></button>
+                <button onClick={() => navigate('Reports')}><Download size={22}/><span>Download records<small>Keep a copy to share or print</small></span><ChevronRight size={18}/></button>
+              </nav>
               <div className="mini-stats">
                 {[
                   ['Today', s?.today],
@@ -994,10 +1009,6 @@ export default function App() {
                 ))}
               </div>
               <div className="grid-main">
-                {spendingChart()}
-                {categoryChart()}
-              </div>
-              <div className="grid-main">
                 <Panel
                   title="Recent expenses"
                   subtitle="Your latest saved expenses"
@@ -1007,14 +1018,8 @@ export default function App() {
                     </button>
                   }
                 >
-                  {transactions(
-                    [...expenses]
-                      .sort((a, b) =>
-                        (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')),
-                      )
-                      .slice(0, 5),
-                    true,
-                  )}
+                  {expenses.length ? <div className="home-recent">{[...expenses].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).slice(0,5).map(r=><button key={r.id} onClick={()=>setDetail(r)}><span className="home-receipt-icon"><ReceiptText size={20}/></span><span className="home-recent-name"><strong>{r.title}</strong><small>{r.category} · {dayjs(r.date).format('DD MMM YYYY')}</small></span><span className="home-recent-amount">{money(r.amount)}<ChevronRight size={16}/></span></button>)}</div> : <div className="home-first"><ReceiptText size={32}/><h3>Your money book starts here</h3><p>Add your first expense, such as groceries or a bus fare.</p><button className="button" onClick={()=>openEditor({table:'expenses'})}><Plus size={18}/>Add expense</button></div>}
+
                 </Panel>
                 <div className="insight-card">
                   <div className="insight-icon">
@@ -1041,6 +1046,10 @@ export default function App() {
                     <span />
                   </div>
                 </div>
+              </div>
+              <div className="grid-main">
+                {spendingChart()}
+                {categoryChart()}
               </div>
               <div className="grid-main">
                 {reminders()}
@@ -1073,7 +1082,7 @@ export default function App() {
                   </form>
                 </Panel>
               </div>
-            </>
+            </div>
           )}
           {page === 'Transactions' && (
             <>

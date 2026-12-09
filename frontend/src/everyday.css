@@ -90,3 +90,56 @@ input,select,textarea {font-size:16px;min-height:48px;}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 
 @media(max-width:760px){.heading-actions.inline-month{flex-wrap:wrap;gap:12px;}.heading-actions.inline-month>*{max-width:100%;}.heading-actions.inline-month .button{flex:1 1 170px;}}
+
+/* Dashboard: everyday actions before detailed charts. */
+.home-dashboard { display:grid; gap:22px; }
+.home-dashboard .panel,.home-dashboard .mini-stats {margin-bottom:0;}
+.home-overview {display:grid;grid-template-columns:1.2fr 1fr;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--panel);}
+.home-spent {padding:30px;background:linear-gradient(125deg,#123e32,#226248);color:#fff;}
+.home-kicker {display:flex;gap:9px;align-items:center;color:#d3e9db;font-size:.9rem;}
+.home-spent h2 {margin:20px 0 4px;font-size:1rem;font-weight:500;color:#d3e9db;}
+.home-spent>strong {display:block;font-size:clamp(2.4rem,5vw,3.6rem);line-height:1.2;letter-spacing:-1px;overflow-wrap:anywhere;}
+.home-spent p {color:#d3e9db;margin:10px 0 23px;}
+.home-spent .button {background:#dbf1bd;color:#143d2e;border:1px solid #dbf1bd;min-height:50px;}
+.home-balance {display:grid;padding:8px 28px;}
+.home-balance>div {padding:20px 0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
+.home-balance>div+div {border-top:1px solid var(--line);}
+.home-balance span {color:var(--muted);font-size:1rem;}
+.home-balance strong {font-size:2rem;overflow-wrap:anywhere;max-width:100%;}
+.home-balance p {color:var(--muted);font-size:.86rem;max-width:330px;}
+.home-limit {display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 24px;}
+.home-limit>div {display:flex;align-items:center;gap:14px;}
+.home-limit svg {flex-shrink:0;color:var(--indigo);}
+.home-limit small {display:block;color:var(--muted);margin-top:4px;font-size:.86rem;}
+.home-limit>div>strong {font-size:1.4rem;white-space:nowrap;}
+.home-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.home-actions button {display:flex;align-items:center;gap:12px;text-align:left;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;color:var(--ink);}
+.home-actions button>svg {flex-shrink:0;color:var(--indigo);}
+.home-actions button>svg:last-child {margin-left:auto;}
+.home-actions span {font-weight:600;}
+.home-actions small {display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:4px;}
+.home-actions button:hover,.home-recent button:hover {background:var(--subtle);}
+.home-recent {display:grid;}
+.home-recent button {display:flex;align-items:center;gap:12px;width:100%;padding:16px 0;border:0;background:none;color:var(--ink);text-align:left;min-height:76px;}
+.home-recent button+button {border-top:1px solid var(--line);}
+.home-receipt-icon {display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--subtle);color:var(--indigo);flex-shrink:0;}
+.home-recent-name {min-width:0;flex:1;}
+.home-recent-name strong {display:block;overflow-wrap:anywhere;}
+.home-recent-name small {display:block;color:var(--muted);font-size:.8rem;margin-top:4px;}
+.home-recent-amount {display:flex;align-items:center;gap:7px;font-weight:700;flex-shrink:0;}
+.home-first {display:grid;justify-items:center;text-align:center;gap:12px;padding:24px 12px;color:var(--muted);}
+.home-first h3 {color:var(--ink);}
+@media(max-width:760px) {
+ .home-dashboard {gap:16px;}
+ .home-overview {grid-template-columns:1fr;border-radius:20px;}
+ .home-spent {padding:24px;}.home-spent .button {width:100%;}
+ .home-balance {padding:4px 22px;}
+ .home-balance>div {padding:17px 0;}
+ .home-balance strong {font-size:1.75rem;}
+ .home-limit {padding:18px;align-items:stretch;flex-direction:column;}
+ .home-limit>div:last-child {justify-content:space-between;flex-wrap:wrap;}
+ .home-actions {grid-template-columns:1fr;gap:8px;}
+ .home-actions button {padding:15px 18px;}
+ .home-receipt-icon {display:none;}
+ .home-recent-amount {font-size:.94rem;}
+}
