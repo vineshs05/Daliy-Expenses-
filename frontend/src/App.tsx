@@ -869,7 +869,7 @@ export default function App() {
             </span>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1}>
+        <main className={page === 'Dashboard' ? 'reference-home' : undefined} id="main-content" tabIndex={-1}>
           <div className="install-row account-actions">
             <InstallApp />
             {session ? (
@@ -976,10 +976,9 @@ export default function App() {
               <section className="home-overview" aria-label="Monthly money overview">
                 <div className="home-spent">
                   <span className="home-kicker"><Wallet size={19} /> {dayjs(month + '-01').format('MMMM YYYY')}</span>
-                  <h2>Money spent</h2>
+                  <h2>This month spent</h2>
                   <strong>{money(s?.month)}</strong>
                   <p>{s?.count || 0} expenses recorded this month</p>
-                  <button className="button" onClick={() => openEditor({ table: 'expenses' })}><Plus size={20} /> Add expense</button>
                 </div>
                 <div className="home-balance">
                   <div><span>Money received</span><strong>{money(s?.income)}</strong><button className="text-button" onClick={() => openEditor({ table: 'income' })}>Add money received <Plus size={16} /></button></div>
@@ -1008,7 +1007,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <div className="grid-main">
+              <div className="grid-main home-recent-section">
                 <Panel
                   title="Recent expenses"
                   subtitle="Your latest saved expenses"
@@ -1018,7 +1017,7 @@ export default function App() {
                     </button>
                   }
                 >
-                  {expenses.length ? <div className="home-recent">{[...expenses].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).slice(0,5).map(r=><button key={r.id} onClick={()=>setDetail(r)}><span className="home-receipt-icon"><ReceiptText size={20}/></span><span className="home-recent-name"><strong>{r.title}</strong><small>{r.category} · {dayjs(r.date).format('DD MMM YYYY')}</small></span><span className="home-recent-amount">{money(r.amount)}<ChevronRight size={16}/></span></button>)}</div> : <div className="home-first"><ReceiptText size={32}/><h3>Your money book starts here</h3><p>Add your first expense, such as groceries or a bus fare.</p><button className="button" onClick={()=>openEditor({table:'expenses'})}><Plus size={18}/>Add expense</button></div>}
+                  {expenses.length ? <div className="home-recent">{[...expenses].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).slice(0,5).map(r=><button key={r.id} onClick={()=>setDetail(r)}><span className="home-receipt-icon"><ReceiptText size={20}/></span><span className="home-recent-name"><strong>{r.title}</strong><small>{r.category} · {dayjs(r.date).format('DD MMM YYYY')}</small></span><span className="home-recent-amount">−{money(r.amount)}<ChevronRight size={16}/></span></button>)}</div> : <div className="home-first"><ReceiptText size={32}/><h3>Your money book starts here</h3><p>Add your first expense, such as groceries or a bus fare.</p><button className="button" onClick={()=>openEditor({table:'expenses'})}><Plus size={18}/>Add expense</button></div>}
 
                 </Panel>
                 <div className="insight-card">
@@ -1755,10 +1754,11 @@ export default function App() {
           </footer>
         </main>
       </div>
-      <nav className="phone-nav" aria-label="Quick navigation">
+      <button className="floating-add" aria-label="Add expense" onClick={()=>openEditor({table:'expenses'})}><Plus size={27}/><span>Add expense</span></button>
+      <nav className="phone-nav reference-nav" aria-label="Quick navigation">
         <button aria-current={page==='Dashboard'?'page':undefined} onClick={()=>navigate('Dashboard')}><House size={21}/>Home</button>
-        <button className="phone-add" onClick={()=>openEditor({table:'expenses'})}><Plus size={23}/>Add expense</button>
-        <button aria-current={page==='Transactions'?'page':undefined} onClick={()=>navigate('Transactions')}><ReceiptText size={21}/>My expenses</button>
+        <button aria-current={page==='Transactions'?'page':undefined} onClick={()=>navigate('Transactions')}><ReceiptText size={21}/>Expenses</button>
+        <button aria-current={page==='Analytics'?'page':undefined} onClick={()=>navigate('Analytics')}><ChartNoAxesCombined size={21}/>Analytics</button>
         <button aria-expanded={mobile} onClick={()=>setMobile(v=>!v)}><Menu size={21}/>More</button>
       </nav>
       {editor?.table === 'expenses' && (
